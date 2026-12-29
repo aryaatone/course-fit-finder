@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Course Fit Finder</title>
+<meta name="claude:search" content="A clickable prototype of a course finder for working learners. Answer three questions about goal, weekly hours and budget to see a suggested sample programme with fee, monthly payment and time needed.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2333;--a:#3550d4;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11141c;--card:#1b202c;--ink:#e8ebf4;--a:#93a5ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11141c;--card:#1b202c;--ink:#e8ebf4;--a:#93a5ff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:24px 16px}
+div.c{background:var(--card);padding:20px;border-radius:14px}
+button{display:block;width:100%;margin:8px 0;padding:12px;border:1px solid var(--a);border-radius:10px;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+h1{font-size:1.4rem}small{opacity:.7}
+</style></head><body><main><h1>Course Fit Finder</h1><div class="c" id="v"></div><p><small>Prototype with sample programmes and fees, for user testing only.</small></p></main>
+<script>
+const Q=[["What is your goal?",["Get promoted","Switch career","Learn a skill"]],["Hours free each week?",["Under 5","5 to 10","More than 10"]],["Comfortable monthly payment?",["Up to ₹3,000","Up to ₹6,000","Above ₹6,000"]]];
+// name, goal, fee, hours a week, skills, roles to explore
+const P=[["Team Lead Essentials",0,30000,4,"Planning, feedback","Team lead","First-time team leads with busy weeks"],["People Management Basics",0,24000,3,"Communication, delegation","Shift or team lead","Those starting to guide colleagues"],
+["Management Certificate",0,60000,7,"Planning, budgeting, leading teams","Team lead, assistant manager","Those aiming for a manager role"],["Project Management Course",0,54000,8,"Timelines, risk, coordination","Project coordinator","People who run cross-team work"],
+["Analytics Foundations",1,30000,4,"Excel, SQL basics","Reporting assistant","Beginners testing a new field"],["Digital Marketing Basics",1,27000,4,"Campaigns, content, metrics","Marketing assistant","People who like writing and audiences"],
+["Data Analytics Programme",1,90000,10,"SQL, Power BI, portfolio","Data analyst, business analyst","Those ready to build a portfolio"],["Product Management Programme",1,66000,8,"User research, roadmaps","Associate product manager","People who like solving user problems"],
+["SQL Short Course",2,18000,4,"SQL queries","Adds to your current role","Anyone who pulls data at work"],["Spreadsheet Essentials",2,12000,3,"Formulas, pivot tables","Adds to your current role","Those who want quick daily wins"],
+["Excel and Dashboard Course",2,42000,7,"Excel, dashboards","Adds to your current role","People who report to managers"],["Power BI Practice Course",2,48000,8,"Data models, visuals","Adds to your current role","Excel users ready for the next step"]];
+const CAP=[3000,6000,Infinity],HRS=[4,10,99];
+function pick(g,h,b){
+ const list=P.filter(p=>p[1]===g),ok=list.filter(p=>p[2]/12<=CAP[b]&&p[3]<=HRS[h]).sort((x,y)=>y[2]-x[2]);
+ return ok.length?{opts:ok.slice(0,3),fit:true}:{opts:list.sort((x,y)=>x[2]-y[2]).slice(0,2),fit:false};
+}
+let A=[];const v=typeof document!=='undefined'&&document.getElementById('v');
+function show(){
+ v.innerHTML='';
+ const add=(t,x)=>{const e=document.createElement(t);e.textContent=x;v.appendChild(e);return e};
+ if(A.length<3){const[q,o]=Q[A.length];add('small','Step '+(A.length+1)+' of 3');add('h2',q);o.forEach((x,i)=>add('button',x).onclick=()=>{A.push(i);show()});
+  if(A.length)add('button','← Back').onclick=()=>{A.pop();show()};}
+ else{const{opts,fit}=pick(...A);
+  add('small',fit?'Compare options that fit your time and budget':'No full match. Closest options:');
+  opts.forEach(([n,,fee,h,sk,role,best])=>{add('h2',n);add('p','Best for: '+best);
+   add('p','₹'+(fee/12).toLocaleString('en-IN')+' a month for 12 months (₹'+fee.toLocaleString('en-IN')+') · '+h+' hours a week');
+   if(h>HRS[A[1]])add('p','⚠ Needs more weekly hours than you chose');
+   if(fee/12>CAP[A[2]])add('p','⚠ Above your monthly budget');
+   add('p','Skills: '+sk+'. Roles to explore (not guaranteed): '+role);});
+  add('button','Change my budget').onclick=()=>{A.pop();show()};
+  add('button','Start again').onclick=()=>{A=[];show()};}
+}
+if(v)show();
+</script></body></html>
