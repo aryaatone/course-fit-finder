@@ -13,34 +13,52 @@ const P=[["Team Lead Essentials",0,30000,4,"Planning, feedback","Team lead","Fir
 ["SQL Short Course",2,18000,4,"SQL queries","Adds to your current role","Anyone who pulls data at work"],["Spreadsheet Essentials",2,12000,3,"Formulas, pivot tables","Adds to your current role","Those who want quick daily wins"],
 ["Excel and Dashboard Course",2,42000,7,"Excel, dashboards","Adds to your current role","People who report to managers"],["Power BI Practice Course",2,48000,8,"Data models, visuals","Adds to your current role","Excel users ready for the next step"]];
 
-const Q=[["What is your goal?",["Get promoted","Switch career","Learn a skill"]],["Hours free each week?",["Under 5","5 to 10","More than 10"]],["Comfortable monthly payment?",["Up to ₹3,000","Up to ₹6,000","Above ₹6,000"]],["What worries you? Pick all that apply.",["Fees","Time","Is it worth it?"]],["How much do you know about this area?",["I am new to it","I have some experience"]]];
-const L={"Management Certificate":1,"Project Management Course":1,"Data Analytics Programme":1,"Product Management Programme":1,"Excel and Dashboard Course":1,"Power BI Practice Course":1};let W=[];
+const Q=[["What is your goal?",["Get promoted","Switch career","Learn a skill"]],["Hours free each week?",["Under 5","5 to 10","More than 10"]],["Comfortable monthly payment?",["Up to ₹3,000","Up to ₹6,000","Above ₹6,000"]],["What worries you? Pick all that apply.",["Fees","Time","Is it worth it?"]],["Which field do you want to move into?",["Data","Marketing","Product","Finance","Human resources","Operations"]],["How much experience do you have in the field you want to grow in?",["I'm a beginner","I have some experience"]]];
+const L={"Management Certificate":1,"Project Management Course":1,"Data Analytics Programme":1,"Product Management Programme":1,"Excel and Dashboard Course":1,"Power BI Practice Course":1};let W=[],all=false;const F={"Analytics Foundations":0,"Data Analytics Programme":0,"Digital Marketing Basics":1,"Product Management Programme":2};const inField=p=>A[0]!=1||F[p[0]]==A[4];
+P.push(["Excel for Data Careers",1,15000,3,"Formulas, data cleaning","Data entry or MIS assistant","Beginners starting with spreadsheets"],
+["Social Media Essentials",1,15000,3,"Content, scheduling","Social media assistant","Beginners who enjoy creating posts"],
+["Performance Marketing Programme",1,72000,8,"Paid ads, SEO, analytics","Performance marketing executive","Those who know marketing basics"],
+["Product Thinking Basics",1,30000,4,"User problems, wireframes","Product intern","Beginners exploring product roles"],
+["Product Analytics Course",1,54000,7,"Funnels, metrics, SQL","Product analyst","Those comfortable with data"]);
+Object.assign(F,{"Excel for Data Careers":0,"Social Media Essentials":1,"Performance Marketing Programme":1,"Product Thinking Basics":2,"Product Analytics Course":2});
+Object.assign(L,{"Performance Marketing Programme":1,"Product Analytics Course":1});
+
 const CAP=[3000,6000,1e9],HRS=[4,10,99],v=document.getElementById('v');
 let A=[],months=12,sel=[];
 const get=()=>{try{return JSON.parse(localStorage.cff)||{}}catch(e){return{}}};
 const log=k=>{const d=get();d[k]=(d[k]||0)+1;try{localStorage.cff=JSON.stringify(d)}catch(e){}};
 const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-function score(p){const m=p[2]/months,[g,h,b,w,e]=A;
+P.push(["Accounting Basics",1,15000,3,"Bookkeeping, Excel","Accounts assistant","Beginners new to finance"]);F["Accounting Basics"]=3;L["Accounting Basics"]=0;
+P.push(["Financial Analysis Course",1,48000,6,"Ratios, budgeting","Junior financial analyst","Those who know accounting basics"]);F["Financial Analysis Course"]=3;L["Financial Analysis Course"]=1;
+P.push(["Financial Modelling Programme",1,84000,10,"Excel models, valuation, forecasting","Financial analyst","Those comfortable with numbers"]);F["Financial Modelling Programme"]=3;L["Financial Modelling Programme"]=1;
+P.push(["HR Foundations",1,18000,3,"Hiring, onboarding","HR assistant","Beginners who enjoy working with people"]);F["HR Foundations"]=4;L["HR Foundations"]=0;
+P.push(["Recruitment Practice Course",1,33000,4,"Sourcing, interviews","Recruiter","Good communicators new to hiring"]);F["Recruitment Practice Course"]=4;L["Recruitment Practice Course"]=0;
+P.push(["HR Analytics Programme",1,66000,8,"HR metrics, Excel, dashboards","HR analyst","Those with some HR exposure"]);F["HR Analytics Programme"]=4;L["HR Analytics Programme"]=1;
+P.push(["Operations Basics",1,21000,3,"Processes, scheduling","Operations executive","Beginners who like organising work"]);F["Operations Basics"]=5;L["Operations Basics"]=0;
+P.push(["Supply Chain Course",1,45000,6,"Inventory, procurement","Supply chain executive","People from production or logistics"]);F["Supply Chain Course"]=5;L["Supply Chain Course"]=0;
+P.push(["Process Improvement Programme",1,60000,8,"Lean, quality, data analysis","Process analyst","Those with some operations exposure"]);F["Process Improvement Programme"]=5;L["Process Improvement Programme"]=1;
+function score(p){const m=p[2]/months,[g,h,b,w,f,e]=A;
  let money=m<=CAP[b]?35:Math.max(0,35-(m-CAP[b])/100),time=p[3]<=HRS[h]?35:Math.max(0,35-(p[3]-HRS[h])*10);
- const E=[1-p[2]/90000,1-p[3]/10,Math.min(1,p[4].split(',').length/3)];let extra=15*w.reduce((t,i)=>t+E[i],0)/w.length+((L[p[0]]||0)==e?15:0);
+ const E=[1-p[2]/90000,1-p[3]/10,Math.min(1,p[4].split(',').length/3)];let extra=15*w.reduce((t,i)=>t+E[i],0)/w.length+(inField(p)&&(L[p[0]]||0)==e?15:0);
  return Math.round(money+time+extra)}
 function add(t,x,to=v){const e=document.createElement(t);if(x!=null)e.textContent=x;to.appendChild(e);return e}
 function btn(t,f,to=v){const b=add('button',t,to);b.onclick=f;return b}
 function show(){v.innerHTML='';
- if(A.length<5){const[q,o]=Q[A.length];add('small','Question '+(A.length+1)+' of 5');add('h2',q);const next=i=>{if(!A.length)log('started');A.push(i);if(A.length==5)log('saw results');show()};if(A.length==3){o.forEach((x,i)=>btn(x,()=>{W=W.includes(i)?W.filter(y=>y!=i):[...W,i];show()}).setAttribute('aria-pressed',W.includes(i)));add('p');btn('Continue',()=>next([...W])).disabled=!W.length}else o.forEach((x,i)=>btn(x,()=>next(i)));if(A.length)btn('Back',()=>{A.pop();show()});return}
+ if(A.length<6){const[q,o]=Q[A.length];add('small','Question '+(A.length+1-(A[0]!=1&&A.length>4))+' of '+(A[0]==1?6:5));add('h2',q);const next=i=>{if(!A.length)log('started');A.push(i);if(A.length==4&&A[0]!=1)A.push(-1);if(A.length==6)log('saw results');show()};if(A.length==3){o.forEach((x,i)=>btn(x,()=>{W=W.includes(i)?W.filter(y=>y!=i):[...W,i];show()}).setAttribute('aria-pressed',W.includes(i)));add('p');btn('Continue',()=>next([...W])).disabled=!W.length}else o.forEach((x,i)=>btn(x,()=>next(i)));if(A.length)btn('Back',()=>{if(A.pop()===-1)A.pop();show()});return}
  add('h2','Your best matches');add('p','Spread the fee over:');[6,12,24].forEach(n=>btn(n+' months',()=>{months=n;show()}).setAttribute('aria-pressed',n==months));
- const list=P.filter(p=>p[1]==A[0]).sort((a,b)=>score(b)-score(a));
- list.forEach(p=>{const[n,,fee,h,sk,role,best]=p,c=add('div');c.className='c';add('h3',n,c);add('p','Level: '+(L[n]?'Some experience':'Beginner'),c);add('strong','Fit score: '+score(p)+' out of 100',c);const m=add('meter',null,c);m.max=100;m.value=score(p);
+ const list=P.filter(p=>p[1]==A[0]).sort((a,b)=>inField(b)-inField(a)||score(b)-score(a));
+ list.filter(p=>all||inField(p)).forEach(p=>{const[n,,fee,h,sk,role,best]=p,c=add('div');c.className='c';add('h3',n,c);if(A[0]==1&&inField(p))add('strong','In your chosen field',c);add('p','Level: '+(L[n]?'Some experience':'Beginner'),c);add('strong','Fit score: '+score(p)+' out of 100',c);const m=add('meter',null,c);m.max=100;m.value=score(p);
   add('p',rs(fee/months)+' a month ('+rs(fee)+' total), '+h+' hours a week',c);
   add('p',(fee/months<=CAP[A[2]]?'✓ Within':'⚠ Above')+' your budget. '+(h<=HRS[A[1]]?'✓ Fits':'⚠ Exceeds')+' your weekly hours.',c);
   const d=add('details',null,c);add('summary','Who it suits and what you learn',d).onclick=()=>log('opened details');add('p',best+'. Skills: '+sk+'. Roles to explore (not guaranteed): '+role+'.',d);
   const on=sel.includes(n);btn(on?'Remove from compare':'Add to compare',()=>{if(on)sel=sel.filter(x=>x!=n);else if(sel.length<3){sel.push(n);log('added to compare')}show()},c).setAttribute('aria-pressed',on)});
+ if(A[0]==1)btn(all?'Show only my field':'Show other fields',()=>{all=!all;show()});
  const cmp=P.filter(p=>sel.includes(p[0]));
  if(cmp.length>1){add('h2','Side by side');const w=add('div');w.className='w';const t=add('table',null,w);
   [['Course',p=>p[0]],['Fit score',score],['Monthly',p=>rs(p[2]/months)],['Total fee',p=>rs(p[2])],['Hours a week',p=>p[3]],['Skills',p=>p[4]]].forEach(([l,f])=>{const r=add('tr',null,t);add('th',l,r);cmp.forEach(p=>add('td',f(p),r))})}
  else add('p','Add two or three courses to compare them side by side. You can pick up to three.');
  add('h3','Did this help you decide?');['Yes','Not yet'].forEach(x=>btn(x,e=>{log('feedback: '+x);e.target.parentNode.querySelectorAll('[data-f]').forEach(b=>b.disabled=true);e.target.textContent='Saved: '+x}).dataset.f=1);
- add('p');btn('Start again',()=>{A=[];W=[];sel=[];show()})}
+ add('p');btn('Start again',()=>{A=[];W=[];sel=[];all=false;show()})}
 if(location.hash=='#stats'){add('h2','Test stats on this device');const d=get();for(const k in d)add('p',k+': '+d[k]);if(!Object.keys(d).length)add('p','No activity yet. Remove #stats from the link and try the finder.')}else show();
 onhashchange=()=>location.reload();
 </script></body></html>
